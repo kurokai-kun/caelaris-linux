@@ -1,0 +1,28 @@
+# Maintainer: Caelaris Linux Team <dev@caelaris.local>
+pkgname=caelaris-grub-theme
+pkgver=2026.12.05
+pkgrel=1
+pkgdesc="Caelaris Linux Obsidian Glass HiDPI GRUB2 Bootloader Theme"
+arch=('any')
+url="https://github.com/kurokai-kun/caelaris-linux"
+license=('GPL-3.0-or-later')
+depends=('grub')
+makedepends=('grub' 'ttf-dejavu')
+
+package() {
+    local theme_src="${srcdir}/../../../../shared/airootfs/usr/share/grub/themes/caelaris"
+    if [ -n "${CAELARIS_SRC:-}" ] && [ -d "${CAELARIS_SRC}/shared/airootfs/usr/share/grub/themes/caelaris" ]; then
+        theme_src="${CAELARIS_SRC}/shared/airootfs/usr/share/grub/themes/caelaris"
+    fi
+
+    local dest="${pkgdir}/usr/share/grub/themes/caelaris"
+    install -dm755 "${dest}"
+    cp -a "${theme_src}/." "${dest}/"
+
+    if command -v grub-mkfont >/dev/null 2>&1 && [ -f /usr/share/fonts/TTF/DejaVuSans.ttf ]; then
+        grub-mkfont -s 18 -n "Caelaris Sans" -o "${dest}/caelaris-sans-18.pf2" /usr/share/fonts/TTF/DejaVuSans.ttf || true
+        grub-mkfont -s 14 -n "Caelaris Sans" -o "${dest}/caelaris-sans-14.pf2" /usr/share/fonts/TTF/DejaVuSans.ttf || true
+        [ -f /usr/share/fonts/TTF/DejaVuSansMono.ttf ] && \
+            grub-mkfont -s 14 -n "Caelaris Mono" -o "${dest}/caelaris-mono-14.pf2" /usr/share/fonts/TTF/DejaVuSansMono.ttf || true
+    fi
+}

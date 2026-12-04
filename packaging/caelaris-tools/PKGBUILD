@@ -1,0 +1,64 @@
+# Maintainer: Caelaris Linux Team <dev@caelaris.local>
+pkgname=caelaris-tools
+pkgver=2026.12.05
+pkgrel=1
+pkgdesc="Caelaris Linux native system utilities, desktop hot-switcher, sched-ext & CPU optimizer, and gaming configs"
+arch=('any')
+url="https://github.com/kurokai-kun/caelaris-linux"
+license=('GPL-3.0-or-later')
+depends=('bash' 'python' 'python-pyqt6' 'python-gobject' 'gtk3' 'polkit' 'scx-scheds')
+
+package() {
+    local root_dir="${srcdir}/../../../../shared/airootfs"
+    if [ -n "${CAELARIS_SRC:-}" ] && [ -d "${CAELARIS_SRC}/shared/airootfs" ]; then
+        root_dir="${CAELARIS_SRC}/shared/airootfs"
+    fi
+
+    # 1. Core binaries & scripts
+    install -dm755 "${pkgdir}/usr/bin"
+    for f in "${root_dir}/usr/bin/"*; do
+        if [ -f "$f" ]; then
+            install -Dm755 "$f" "${pkgdir}/usr/bin/$(basename "$f")"
+        fi
+    done
+
+    # 2. Desktop entries (exclude live-only installer shortcut)
+    install -dm755 "${pkgdir}/usr/share/applications"
+    for f in "${root_dir}/usr/share/applications/"caelaris-*.desktop; do
+        if [ -f "$f" ]; then
+            install -Dm644 "$f" "${pkgdir}/usr/share/applications/$(basename "$f")"
+        fi
+    done
+
+    # 3. Icons, pixmaps & polkit actions
+    if [ -d "${root_dir}/usr/share/pixmaps" ]; then
+        install -dm755 "${pkgdir}/usr/share/pixmaps"
+        cp -a "${root_dir}/usr/share/pixmaps/." "${pkgdir}/usr/share/pixmaps/"
+    fi
+    if [ -d "${root_dir}/usr/share/polkit-1/actions" ]; then
+        install -dm755 "${pkgdir}/usr/share/polkit-1/actions"
+        cp -a "${root_dir}/usr/share/polkit-1/actions/." "${pkgdir}/usr/share/polkit-1/actions/"
+    fi
+
+    # 4. Systemd services
+    install -dm755 "${pkgdir}/usr/lib/systemd/system"
+    for svc in caelaris-defender.service caelaris-vram-booster.service dmemcg-booster.service caelaris-shutdown-clean.service; do
+        if [ -f "${root_dir}/etc/systemd/system/${svc}" ]; then
+            install -Dm644 "${root_dir}/etc/systemd/system/${svc}" "${pkgdir}/usr/lib/systemd/system/${svc}"
+        fi
+    done
+
+    # 5. Sysctl, modprobe, udev & pacman mirrorlists
+    for sub in etc/sysctl.d etc/modprobe.d etc/udev/rules.d etc/security/limits.d; do
+        if [ -d "${root_dir}/${sub}" ]; then
+            install -dm755 "${pkgdir}/${sub}"
+            cp -a "${root_dir}/${sub}/." "${pkgdir}/${sub}/"
+        fi
+    done
+    if [ -f "${root_dir}/etc/pacman.d/cachyos-mirrorlist" ]; then
+        install -Dm644 "${root_dir}/etc/pacman.d/cachyos-mirrorlist" "${pkgdir}/etc/pacman.d/cachyos-mirrorlist"
+    fi
+    if [ -f "${root_dir}/etc/pacman.d/caelaris-mirrorlist" ]; then
+        install -Dm644 "${root_dir}/etc/pacman.d/caelaris-mirrorlist" "${pkgdir}/etc/pacman.d/caelaris-mirrorlist"
+    fi
+}

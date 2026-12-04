@@ -1,0 +1,79 @@
+name: Build Caelaris Pacman Repository
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'packaging/**'
+      - 'shared/airootfs/usr/bin/**'
+      - 'shared/airootfs/usr/share/grub/themes/**'
+      - '.github/workflows/build-repo.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-repo:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Build Pacman Packages & Repository Database
+        run: |
+          mkdir -p repo_out
+          docker run --rm \
+            -v ${{ github.workspace }}:/workspace \
+            -w /workspace \
+            archlinux:latest \
+            bash -c '
+              set -euo pipefail
+              pacman -Sy --noconfirm archlinux-keyring
+              pacman-key --init && pacman-key --populate archlinux
+              pacman -Syu --noconfirm base-devel git grub ttf-dejavu python python-pyqt6 python-gobject gtk3 scx-scheds
+
+              useradd -m builder
+              echo "builder ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
+              export CAELARIS_SRC=/workspace
+              PKG_VER=$(date +%Y.%m.%d).r$(git rev-list --count HEAD 2>/dev/null || echo 1)
+
+              for pkg in caelaris-tools caelaris-grub-theme; do
+                cp -r "/workspace/packaging/${pkg}" "/home/builder/${pkg}"
+                sed -i "s/^pkgver=.*/pkgver=${PKG_VER}/" "/home/builder/${pkg}/PKGBUILD"
+                chown -R builder:builder "/home/builder/${pkg}"
+                su - builder -c "cd /home/builder/${pkg} && CAELARIS_SRC=/workspace makepkg -s --noconfirm"
+                cp "/home/builder/${pkg}"/*.pkg.tar.zst /workspace/repo_out/
+              done
+
+              cd /workspace/repo_out
+              repo-add caelaris.db.tar.gz *.pkg.tar.zst
+              cp -L caelaris.db.tar.gz caelaris.db
+              cp -L caelaris.files.tar.gz caelaris.files
+              ls -lh /workspace/repo_out/
+            '
+
+      - name: Clean Old Repo Release Assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view caelaris-repo --json assets -q '.assets[].name' 2>/dev/null | while read -r asset_name; do
+            if [ -n "$asset_name" ]; then
+              gh release delete-asset caelaris-repo "$asset_name" --yes || true
+            fi
+          done || true
+
+      - name: Publish Caelaris Pacman Repository
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: caelaris-repo
+          name: Caelaris Linux Pacman Repository ([caelaris])
+          prerelease: false
+          make_latest: false
+          body: |
+            Official `[caelaris]` Pacman package repository (`caelaris-tools`, `caelaris-grub-theme`).
+            Add to `/etc/pacman.conf` or run `sudo caelaris-update`.
+          files: repo_out/*
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

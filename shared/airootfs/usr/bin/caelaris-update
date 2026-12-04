@@ -66,14 +66,39 @@ if [ "$AUTO_CONFIRM" = false ]; then
     fi
 fi
 
-# Step 1: Connectivity Verification
+# Step 1: Connectivity Verification & Pacman Repo Check
 echo
-echo -e "${CYAN}[1/4] Checking network connectivity...${NC}"
+echo -e "${CYAN}[1/4] Checking network connectivity & [caelaris] pacman repository...${NC}"
 if ! curl -Is --connect-timeout 8 https://github.com >/dev/null 2>&1; then
     echo -e "${RED}[ERROR]${NC} Unable to reach GitHub. Please check your internet connection."
     exit 1
 fi
 echo -e "${GREEN}[OK]${NC} Connected to GitHub servers."
+
+# Enable official [caelaris] pacman repository if published & reachable
+CAELARIS_REPO_URL="https://github.com/kurokai-kun/caelaris-linux/releases/download/caelaris-repo/caelaris.db"
+if curl -fsIL --connect-timeout 8 "$CAELARIS_REPO_URL" >/dev/null 2>&1; then
+    echo -e "${CYAN}[2/4] Updating via official [caelaris] pacman repository...${NC}"
+    cat > /etc/pacman.d/caelaris-mirrorlist << 'MIRROR_EOF'
+Server = https://github.com/kurokai-kun/caelaris-linux/releases/download/caelaris-repo
+MIRROR_EOF
+    if ! grep -q '^\[caelaris\]' /etc/pacman.conf 2>/dev/null; then
+        cat >> /etc/pacman.conf << 'REPO_EOF'
+
+[caelaris]
+SigLevel = Optional TrustAll
+Include = /etc/pacman.d/caelaris-mirrorlist
+REPO_EOF
+    fi
+    pacman -Sy --noconfirm
+    if ! pacman -Qi caelaris-tools >/dev/null 2>&1; then
+        pacman -S --noconfirm --overwrite '/usr/bin/caelaris-*,/usr/bin/dmemcg-booster,/usr/bin/gnome-vram-booster,/usr/bin/plasma-foreground-booster,/usr/bin/hyprland-session,/usr/share/applications/caelaris-*,/usr/share/pixmaps/*,/usr/share/polkit-1/actions/*,/usr/lib/systemd/system/*,/usr/share/grub/themes/caelaris/*,/etc/sysctl.d/*,/etc/modprobe.d/*,/etc/udev/rules.d/*,/etc/security/limits.d/*,/etc/pacman.d/*' caelaris-tools caelaris-grub-theme
+    fi
+    echo -e "${CYAN}[3/4] Upgrading all system and Caelaris packages via pacman...${NC}"
+    pacman -Syu --noconfirm
+    echo -e "${GREEN}[OK]${NC} System and Caelaris packages upgraded cleanly via pacman!"
+    exit 0
+fi
 
 # Step 2: Fetching Latest Caelaris Repo Assets
 echo
