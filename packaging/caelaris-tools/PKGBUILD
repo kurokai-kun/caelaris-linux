@@ -6,6 +6,7 @@ pkgdesc="Caelaris Linux native system utilities, desktop hot-switcher, sched-ext
 arch=('any')
 url="https://github.com/kurokai-kun/caelaris-linux"
 license=('GPL-3.0-or-later')
+options=('!debug')
 depends=('bash' 'python' 'python-pyqt6' 'python-gobject' 'gtk3' 'polkit' 'scx-scheds')
 
 package() {

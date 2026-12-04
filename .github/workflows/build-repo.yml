@@ -49,8 +49,9 @@ jobs:
 
               cd /workspace/repo_out
               repo-add caelaris.db.tar.gz *.pkg.tar.zst
-              cp -L caelaris.db.tar.gz caelaris.db
-              cp -L caelaris.files.tar.gz caelaris.files
+              rm -f caelaris.db caelaris.files
+              cp caelaris.db.tar.gz caelaris.db
+              cp caelaris.files.tar.gz caelaris.files
               ls -lh /workspace/repo_out/
             '
 
