@@ -463,6 +463,40 @@ class CaelarisAbout(QMainWindow):
 
         layout.addWidget(update_card)
 
+        # ── Performance & CPU Scheduler Card (sched-ext & x86-64-v3/v4) ──
+        perf_card = QFrame()
+        perf_card.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+        perf_card.setStyleSheet("background: #ffffff; border: 1px solid #e4dbd1; border-radius: 20px; padding: 20px;")
+        p_layout = QVBoxLayout(perf_card)
+        p_layout.setSpacing(12)
+
+        p_title = QLabel("⚡ Performance & CPU Scheduler (sched-ext)")
+        p_title.setStyleSheet("font-size: 15px; font-weight: 800; color: #2d2621;")
+        p_layout.addWidget(p_title)
+
+        self.sched_status_lbl = QLabel(f"Active Scheduler: {self.get_active_scheduler()}  •  CPU ISA: {self.get_cpu_isa_tier()}")
+        self.sched_status_lbl.setWordWrap(True)
+        self.sched_status_lbl.setStyleSheet("font-size: 12px; font-weight: 600; color: #5c5046;")
+        p_layout.addWidget(self.sched_status_lbl)
+
+        p_btns = QHBoxLayout()
+        p_btns.setSpacing(8)
+        for label, sched in [("⚡ Gaming (scx_lavd)", "scx_lavd"), ("🖥️ Desktop (scx_bpfland)", "scx_bpfland"), ("🔄 Default (EEVDF)", "default")]:
+            b = QPushButton(label)
+            b.setStyleSheet("background: #f5efe8; color: #2d2621; padding: 8px 12px; border-radius: 10px; font-weight: 700; border: 1px solid #dfd5ca; font-size: 12px;")
+            b.setCursor(Qt.CursorShape.PointingHandCursor)
+            b.clicked.connect(lambda checked=False, s=sched: self.switch_scheduler_gui(s))
+            p_btns.addWidget(b)
+        p_layout.addLayout(p_btns)
+
+        btn_opt = QPushButton("🚀 Optimize CPU (x86-64-v3/v4) & Install BORE Kernel")
+        btn_opt.setStyleSheet("background: #0284c7; color: white; padding: 10px 16px; border-radius: 12px; font-weight: 700; border: none; font-size: 12px;")
+        btn_opt.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn_opt.clicked.connect(self.launch_cpu_optimizer)
+        p_layout.addWidget(btn_opt, alignment=Qt.AlignmentFlag.AlignLeft)
+
+        layout.addWidget(perf_card)
+
         # ── Hardware & Software Specifications (Stacked to prevent text cut) ──
         # Software Card (Kernel Info REMOVED as requested)
         sw_card = self.create_spec_card("💻 Software Specifications", [
@@ -681,6 +715,47 @@ class CaelarisAbout(QMainWindow):
             QMessageBox.information(self, "Caelaris System Update", message)
         else:
             QMessageBox.warning(self, "Update Alert", message)
+
+    def get_active_scheduler(self):
+        try:
+            with open("/sys/kernel/sched_ext/state") as f:
+                st = f.read().strip()
+            with open("/sys/kernel/sched_ext/root/ops") as f:
+                op = f.read().strip()
+            if st == "enabled" and op:
+                return op
+        except Exception:
+            pass
+        return "Default (EEVDF / BORE)"
+
+    def get_cpu_isa_tier(self):
+        try:
+            res = subprocess.run(["/usr/lib/ld-linux-x86-64.so.2", "--help"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+            out = res.stdout or ""
+            if re.search(r"x86-64-v4\s+\(supported", out):
+                return "x86-64-v4 (AVX-512 / Zen4+)"
+            if re.search(r"x86-64-v3\s+\(supported", out):
+                return "x86-64-v3 (AVX2 / FMA)"
+        except Exception:
+            pass
+        return platform.machine()
+
+    def switch_scheduler_gui(self, sched):
+        try:
+            subprocess.run(["pkexec", "/usr/bin/caelaris-scheduler", sched], check=False)
+            self.sched_status_lbl.setText(f"Active Scheduler: {self.get_active_scheduler()}  •  CPU ISA: {self.get_cpu_isa_tier()}")
+        except Exception as e:
+            QMessageBox.warning(self, "Scheduler Switcher", str(e))
+
+    def launch_cpu_optimizer(self):
+        for term in ["konsole", "ptyxis", "gnome-terminal", "xterm"]:
+            if shutil.which(term):
+                if term == "konsole":
+                    subprocess.Popen([term, "--hold", "-e", "sudo", "/usr/bin/caelaris-optimize-cpu"])
+                else:
+                    subprocess.Popen([term, "--", "bash", "-c", "sudo /usr/bin/caelaris-optimize-cpu; read -p 'Press Enter to close...'"])
+                return
+        QMessageBox.information(self, "CPU Optimizer", "Run 'sudo caelaris-optimize-cpu' in a terminal to enable x86-64-v3/v4 and BORE kernel.")
 
 def main():
     app = QApplication(sys.argv)
