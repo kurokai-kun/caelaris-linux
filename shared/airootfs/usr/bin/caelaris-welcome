@@ -174,7 +174,9 @@ class CaelarisWelcome(Gtk.Window):
         # Bottom Bar
         bottom_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         self.chk_autostart = Gtk.CheckButton(label="Show this assistant on startup")
-        self.chk_autostart.set_active(True)
+        flag_file = os.path.expanduser("~/.config/caelaris-welcome-shown")
+        self.chk_autostart.set_active(not os.path.exists(flag_file))
+        self.chk_autostart.connect("toggled", self.on_autostart_toggled)
         bottom_box.pack_start(self.chk_autostart, False, False, 0)
 
         btn_close = Gtk.Button(label="Close")
@@ -182,6 +184,19 @@ class CaelarisWelcome(Gtk.Window):
         bottom_box.pack_end(btn_close, False, False, 0)
 
         main_box.pack_start(bottom_box, False, False, 0)
+
+    def on_autostart_toggled(self, widget):
+        flag_file = os.path.expanduser("~/.config/caelaris-welcome-shown")
+        try:
+            if widget.get_active():
+                if os.path.exists(flag_file):
+                    os.remove(flag_file)
+            else:
+                os.makedirs(os.path.dirname(flag_file), exist_ok=True)
+                with open(flag_file, "w") as f:
+                    f.write("shown=true\n")
+        except Exception:
+            pass
 
     def get_active_scheduler(self):
         try:

@@ -54,8 +54,7 @@ VERIFIED_CATALOG = [
     {"name": "GitKraken", "app_id": "com.axosoft.GitKraken", "pkg": "gitkraken", "type": "flatpak", "cat": "Development", "desc": "Legendary Git GUI client for developers with workspace visualizer", "pub": "Axosoft LLC", "icon_names": ["gitkraken", "com.axosoft.GitKraken"], "emoji": "🐙"},
     {"name": "Neovim", "app_id": "io.neovim.nvim", "pkg": "neovim", "type": "pacman", "cat": "Development", "desc": "Vim-fork focused on extensibility and modern Lua scripting", "pub": "Neovim Project", "icon_names": ["nvim", "io.neovim.nvim"], "emoji": "⚡"},
 
-    # System & Security
-    {"name": "Caelaris Defender", "app_id": "caelaris.defender", "pkg": "caelaris-defender", "type": "system", "cat": "System", "desc": "Privacy-preserving on-demand & real-time virus, malware, and rootkit scanner", "pub": "Caelaris Security Team", "icon_names": ["caelaris-defender", "security-high"], "emoji": "🛡️"},
+    # System & Utilities
     {"name": "Mission Center", "app_id": "io.missioncenter.MissionCenter", "pkg": "mission-center", "type": "flatpak", "cat": "System", "desc": "Modern system monitor showing CPU, GPU, RAM, Disk, and Network usage", "pub": "Mission Center Team", "icon_names": ["io.missioncenter.MissionCenter", "utilities-system-monitor"], "emoji": "📊"},
     {"name": "GParted", "app_id": "org.gnome.GParted", "pkg": "gparted", "type": "pacman", "cat": "System", "desc": "Partition editor for creating, reorganizing, and deleting disk partitions", "pub": "GParted Project", "icon_names": ["gparted", "org.gnome.GParted"], "emoji": "💾"}
 ]

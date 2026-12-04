@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # ==============================================================================
-# Caelaris Defender - Zero-Knowledge Linux Security & Threat Shield
-# Privacy-Preserving: 100% In-Memory Local Scanning • Zero Private Data Uploads
-# Multi-Tier Protection: Interactive User Choice on Warnings • Auto-Block on Critical
+# Caelaris Defender - Local Download & Script Heuristic Scanner
+# Privacy-Preserving: 100% Local File Inspection • Zero Network Uploads
+# Multi-Tier Protection: Interactive User Choice on Warnings • Auto-Quarantine on Critical
 # ==============================================================================
 import sys
 import os

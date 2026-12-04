@@ -565,11 +565,10 @@ class CaelarisAbout(QMainWindow):
         c_layout.setSpacing(14)
 
         sec_items = [
-            ("Rootkit & Code Injection Shield", "Memory space write protections and code injector blocking active"),
-            ("Address Space Layout Randomization", "ASLR entropy randomization maximum"),
-            ("Process Isolation Guard", "ptrace_scope active (Prevents unprivileged process snooping)"),
-            ("Speculative Execution Hardening", "Hardened unprivileged execution protections enabled"),
-            ("Real-Time Threat Scanner", "Caelaris Defender active (Zero-Knowledge In-Memory)"),
+            ("Kernel Pointer & Dmesg Restriction", "kptr_restrict & dmesg_restrict enabled via sysctl hardening"),
+            ("Address Space Layout Randomization", "Full ASLR memory randomization active (randomize_va_space = 2)"),
+            ("Process Isolation Guard", "yama.ptrace_scope active (restricts unprivileged process inspection)"),
+            ("Local Download Scanner", "Caelaris Defender local heuristic & ELF extension check"),
         ]
         for k, v in sec_items:
             row = QVBoxLayout()
@@ -612,10 +611,20 @@ class CaelarisAbout(QMainWindow):
         v_layout.setSpacing(10)
 
         v_head = QHBoxLayout()
-        v_badge = QLabel("🎮 VALVE VRAM OPTIMIZER")
+        v_badge = QLabel("🎮 VRAM & MEMORY OPTIMIZER")
         v_badge.setStyleSheet("background: #e0e7ff; color: #4338ca; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 8px;")
-        v_status = QLabel("● Active (dmemcg)")
-        v_status.setStyleSheet("color: #16a34a; font-size: 12px; font-weight: 700;")
+        dmem_active = False
+        try:
+            with open("/sys/fs/cgroup/cgroup.controllers") as f:
+                dmem_active = "dmem" in f.read().split()
+        except Exception:
+            pass
+        if dmem_active:
+            v_status = QLabel("● Active (dmemcg)")
+            v_status.setStyleSheet("color: #16a34a; font-size: 12px; font-weight: 700;")
+        else:
+            v_status = QLabel("● Standby (GameMode & sysctl active)")
+            v_status.setStyleSheet("color: #0284c7; font-size: 12px; font-weight: 700;")
         v_head.addWidget(v_badge)
         v_head.addStretch()
         v_head.addWidget(v_status)
