@@ -240,7 +240,7 @@
     </tr>
     <tr>
       <td>Date Generated</td>
-      <td>September 2026</td>
+      <td>December 2026</td>
     </tr>
   </table>
 </div>
@@ -373,6 +373,13 @@
   <li><strong>dmemcg-booster System Daemon:</strong> Boot-time service (<code>dmemcg-booster.service</code>) that initializes cgroup v2 subtree control, propagating <code>+dmem</code> to user and application slices.</li>
   <li><strong>Cross-Desktop Dynamic VRAM Booster (<code>caelaris-vram-booster</code>):</strong> Dynamically tracks active window focus across KDE Plasma 6, GNOME 4x, and Hyprland, reserving ~88% of dedicated VRAM for the active game via <code>dmem.low</code>, safely spilling background apps to GTT and keeping game frametimes stutter-free.</li>
   <li><strong>Upstream Compatibility:</strong> Includes compatibility wrappers for <code>plasma-foreground-booster</code> and <code>gnome-vram-booster</code>.</li>
+</ul>
+
+<h2>4.4 CPU ISA Optimizer, <code>sched-ext</code> &amp; Obsidian Glass GRUB</h2>
+<ul>
+  <li><strong><code>sched-ext</code> Scheduler Switcher (<code>caelaris-scheduler</code>):</strong> Switch live or via GUI (<code>caelaris-welcome</code> / <code>caelaris-about</code>) between <code>scx_lavd</code>, <code>scx_bpfland</code>, <code>scx_rusty</code>, <code>scx_flash</code>, and default <code>EEVDF</code>.</li>
+  <li><strong>Optional <code>x86-64-v3/v4</code> &amp; BORE Kernel (<code>caelaris-optimize-cpu</code>):</strong> Auto-detects CPU ISA support to enable CachyOS LTO/PGO/BOLT packages and <code>linux-cachyos</code> with safe <code>x86-64-v1</code> fallback.</li>
+  <li><strong>Obsidian Glass GRUB2 Theme &amp; Signed <code>[caelaris]</code> Repo:</strong> 1080p/4K frosted-glass GRUB theme with <code>os-prober</code> dual-boot detection and PGP-signed <code>caelaris-tools</code> / <code>caelaris-grub-theme</code> / <code>caelaris-keyring</code> packages.</li>
 </ul>
 
 <div class="page-break"></div>
