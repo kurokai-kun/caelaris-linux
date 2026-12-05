@@ -46,12 +46,38 @@ jobs:
       - name: Install ARM64 & Image Building Tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y qemu-user-static binfmt-support parted dosfstools e2fsprogs xorriso xz-utils libarchive-tools squashfs-tools curl mtools grub-common
+          sudo apt-get install -y qemu-user-static binfmt-support parted dosfstools e2fsprogs xorriso xz-utils libarchive-tools squashfs-tools curl mtools grub-common qemu-system-arm qemu-efi-aarch64
 
       - name: Build Caelaris Linux ARM64 PC ISO
         run: |
           chmod +x scripts/*.sh
           sudo ./scripts/build_arm64_pc.sh "${{ inputs.edition || 'kde' }}"
+
+      - name: ARM64 UEFI Boot Smoke-Test (QEMU + AAVMF)
+        run: |
+          ISO_FILE=$(ls out-arm64-pc/*.iso | head -n 1)
+          echo "Smoke-testing $ISO_FILE..."
+          test -s "$ISO_FILE"
+          BOOT_SIZE=$(xorriso -indev "$ISO_FILE" -lsdl /EFI/BOOT/BOOTAA64.EFI 2>/dev/null | awk '{print $5}' | tail -n 1 || echo 0)
+          echo "ISO /EFI/BOOT/BOOTAA64.EFI size: $BOOT_SIZE bytes"
+          if [ "${BOOT_SIZE:-0}" -lt 100000 ]; then
+            echo "FATAL: BOOTAA64.EFI inside ISO is missing or too small ($BOOT_SIZE bytes)!"
+            exit 1
+          fi
+          AAVMF_FW=$(ls /usr/share/qemu-efi-aarch64/QEMU_EFI.fd /usr/share/AAVMF/AAVMF_CODE.fd 2>/dev/null | head -n 1)
+          if [ -n "$AAVMF_FW" ]; then
+            timeout 25s qemu-system-aarch64 \
+              -M virt -cpu cortex-a72 -m 2048 \
+              -bios "$AAVMF_FW" \
+              -cdrom "$ISO_FILE" \
+              -display none -serial file:qemu_arm64_boot.log -no-reboot || true
+            cat qemu_arm64_boot.log || true
+            if grep -qiE "BdsDxe: failed to load|No Media" qemu_arm64_boot.log; then
+              echo "FATAL: ARM64 UEFI failed to boot ISO!"
+              exit 1
+            fi
+          fi
+          echo "ARM64 UEFI boot smoke-test passed."
 
       - name: Prepare Release Assets
         id: prep
