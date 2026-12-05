@@ -210,3 +210,9 @@ squashfs-tools
 parted
 gptfdisk
 archinstall
+
+# ==========================================================
+# Caelaris Linux Native Tools & Theme ([caelaris] repo)
+# ==========================================================
+caelaris-tools
+caelaris-grub-theme
