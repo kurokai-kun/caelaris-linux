@@ -86,7 +86,7 @@ MIRROR_EOF
         cat >> /etc/pacman.conf << 'REPO_EOF'
 
 [caelaris]
-SigLevel = Optional TrustAll
+SigLevel = Required DatabaseOptional
 Include = /etc/pacman.d/caelaris-mirrorlist
 REPO_EOF
     fi

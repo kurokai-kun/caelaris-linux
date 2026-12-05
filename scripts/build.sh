@@ -363,6 +363,21 @@ rm -rf "${BUILD_PROFILE}/airootfs/etc/systemd/system/getty@tty1.service.d"
 truncate -s 0 "${BUILD_PROFILE}/airootfs/etc/machine-id" 2>/dev/null || true
 rm -f "${BUILD_PROFILE}/airootfs"/etc/ssh/ssh_host_* 2>/dev/null || true
 
+# Deduplicate files owned by [caelaris] pacman packages (caelaris-keyring, caelaris-tools, caelaris-grub-theme)
+# so pacstrap installs them cleanly without 'exists in filesystem' conflicts
+rm -rf "${BUILD_PROFILE}/airootfs/usr/bin" \
+       "${BUILD_PROFILE}/airootfs/usr/share/pixmaps" \
+       "${BUILD_PROFILE}/airootfs/usr/share/grub/themes/caelaris" \
+       "${BUILD_PROFILE}/airootfs/etc/sysctl.d" \
+       "${BUILD_PROFILE}/airootfs/etc/modprobe.d" \
+       "${BUILD_PROFILE}/airootfs/etc/udev/rules.d" \
+       "${BUILD_PROFILE}/airootfs/etc/security/limits.d" 2>/dev/null || true
+rm -f "${BUILD_PROFILE}/airootfs/usr/share/applications"/caelaris-*.desktop \
+      "${BUILD_PROFILE}/airootfs/usr/share/polkit-1/actions/org.caelaris.store.policy" \
+      "${BUILD_PROFILE}/airootfs/usr/share/pacman/keyrings"/caelaris* \
+      "${BUILD_PROFILE}/airootfs/etc/pacman.d/cachyos-mirrorlist" \
+      "${BUILD_PROFILE}/airootfs/etc/pacman.d/caelaris-mirrorlist" 2>/dev/null || true
+
 mkdir -p "$OUT_DIR"
 
 echo "Running mkarchiso validation and build..."
