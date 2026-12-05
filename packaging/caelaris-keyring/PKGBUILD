@@ -1,0 +1,19 @@
+# Maintainer: Caelaris Linux Team <repo@caelarislinux.site>
+pkgname=caelaris-keyring
+pkgver=2026.12.05
+pkgrel=1
+pkgdesc="Caelaris Linux PGP keyring for [caelaris] repository package verification"
+arch=('any')
+url="https://github.com/kurokai-kun/caelaris-linux"
+license=('GPL-3.0-or-later')
+install=caelaris-keyring.install
+
+package() {
+    local kr_src="${srcdir}/../../../../shared/airootfs/usr/share/pacman/keyrings"
+    if [ -n "${CAELARIS_SRC:-}" ] && [ -d "${CAELARIS_SRC}/shared/airootfs/usr/share/pacman/keyrings" ]; then
+        kr_src="${CAELARIS_SRC}/shared/airootfs/usr/share/pacman/keyrings"
+    fi
+
+    install -Dm644 "${kr_src}/caelaris.gpg" "${pkgdir}/usr/share/pacman/keyrings/caelaris.gpg"
+    install -Dm644 "${kr_src}/caelaris-trusted" "${pkgdir}/usr/share/pacman/keyrings/caelaris-trusted"
+}

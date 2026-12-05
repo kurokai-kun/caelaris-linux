@@ -214,5 +214,6 @@ archinstall
 # ==========================================================
 # Caelaris Linux Native Tools & Theme ([caelaris] repo)
 # ==========================================================
+caelaris-keyring
 caelaris-tools
 caelaris-grub-theme
