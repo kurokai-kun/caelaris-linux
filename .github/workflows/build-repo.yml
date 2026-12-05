@@ -72,14 +72,17 @@ jobs:
               ls -lh /workspace/repo_out/
             '
 
-      - name: Clean Old Repo Release Assets
+      - name: Clean Old Package Tarballs (Keep DB Live)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          echo "Purging old .pkg.tar.zst assets while keeping caelaris.db live..."
           gh release view caelaris-repo --json assets -q '.assets[].name' 2>/dev/null | while read -r asset_name; do
-            if [ -n "$asset_name" ]; then
-              gh release delete-asset caelaris-repo "$asset_name" --yes || true
-            fi
+            case "$asset_name" in
+              *.pkg.tar.zst*)
+                gh release delete-asset caelaris-repo "$asset_name" --yes || true
+                ;;
+            esac
           done || true
 
       - name: Publish Caelaris Pacman Repository
