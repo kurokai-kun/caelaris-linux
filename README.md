@@ -53,14 +53,15 @@
 
 ### 💿 Custom Graphical Installer (`caelaris-installer-gui`)
 * **Modern Glassmorphic Wizard**: Fast, intuitive installer built with Python 3 and PyQt6.
-* **Smart Btrfs Layout**: One-click automatic partitioning with subvolumes (`@`, `@home`, `@snapshots`) and zstd transparent compression for instant rollbacks and disk savings. Standard Ext4 is also available.
-* **Custom Obsidian Glass GRUB Bootloader**: Replaces the legacy plain-text GRUB screen with a bespoke 1080p/4K frosted-glass GRUB theme (`/usr/share/grub/themes/caelaris`), custom OS/firmware icons, `os-prober` dual-boot detection, and architecture-aware EFI fallback (`BOOTX64.EFI` / `BOOTAA64.EFI`).
+* **Smart Btrfs Layout & Rollbacks (`grub-btrfs`)**: One-click automatic partitioning with subvolumes (`@`, `@home`, `@snapshots`), zstd compression, and `snapper` + `grub-btrfs` so every `pacman` update creates bootable rollback entries directly inside GRUB. Standard Ext4 is also available.
+* **Custom Obsidian Glass GRUB & Plymouth Boot**: Replaces the legacy plain-text GRUB screen with a bespoke 1080p/4K frosted-glass GRUB theme (`/usr/share/grub/themes/caelaris`), `os-prober` dual-boot detection, a minimal pulsing Caelaris Plymouth splash on installed systems, and architecture-aware EFI fallback (`BOOTX64.EFI` / `BOOTAA64.EFI`).
 
-### 🛡️ Built-In Native Ecosystem Applications
-* **Caelaris Store (`caelaris-store`)**: A modern, curated software center with real-time download speed (MB/s), live ETA, accurate progress tracking, official app logos, one-click install/removal, direct launch, and instant update actions.
-* **Caelaris Defender (`caelaris-defender`)**: Proactive, zero-knowledge security daemon that scans downloads and binaries for rootkits, malware, and exploits in memory without collecting private telemetry. Severe threats are auto-quarantined to protect the system.
-* **Caelaris About & Settings (`caelaris-about`)**: Dedicated system dashboard displaying hardware specifications, display resolution, RAM allocation, desktop environment, and one-click verified operating system updates with real-time progress.
-* **Caelaris Welcome (`caelaris-welcome`)**: Onboarding experience providing quick access to essential configuration, gaming drivers, desktop tour, and documentation.
+### 🛡️ Security, Signed Repo & Native Applications
+* **PGP-Signed `[caelaris]` Pacman Repository & UFW Firewall**: Native tools (`caelaris-tools`, `caelaris-grub-theme`, `caelaris-keyring`) are packaged and Ed25519 PGP-signed (`SigLevel = Required DatabaseOptional`) for full `pacman -Qo` / `pacman -Syu` tracking, paired with a pre-enabled `ufw` desktop firewall (`deny incoming`, `allow outgoing`) and out-of-the-box CUPS printing + Bluetooth.
+* **Caelaris Store (`caelaris-store`)**: Unified software center with live search across Arch/`[caelaris]` (`pacman`), Flathub, and AUR (`yay`), real-time download speed (MB/s), live ETA, and 1-click updates.
+* **Caelaris Defender (`caelaris-defender`)**: Local download & script heuristic scanner checking for suspicious patterns and disguised ELF binaries without collecting telemetry.
+* **Caelaris About & Settings (`caelaris-about`)**: System dashboard displaying hardware specifications, live `sched-ext` scheduler controls, UFW firewall toggle, Btrfs snapshot status, and 1-click OS updates.
+* **Caelaris Welcome (`caelaris-welcome`)**: Onboarding hub with automatic GPU driver detection (`nvidia-open-dkms`, AMD RADV, Intel QuickSync), 1-click `reflector` fastest mirror ranking, `sched-ext` / `x86-64-v3/v4` BORE tuning, and manual Btrfs snapshots.
 
 ### 💻 Multi-Architecture Hardware Support
 * **x86_64 Flagship**: Optimized for modern gaming PCs, Intel/AMD custom rigs, and laptops.
@@ -81,7 +82,7 @@ Linux users frequently ask: *"Why not just use Arch, CachyOS, or Nobara?"* Here 
 | **Memory & Kernel Tuning** | **Valve `dmemcg` VRAM Booster + `sched-ext` (`scx-scheds`) + optional `x86-64-v3/v4` BORE (`caelaris-optimize-cpu`)** | BORE / EEVDF schedulers & `x86-64-v3/v4` compiler flags | WineSync / Fsync patched kernel & bundled launchers | Upstream generic kernel defaults |
 | **System Delivery** | **Dedicated Python/PyQt6 GUI installer** + automated Btrfs subvolumes & quiet boot | Calamares installer | Calamares installer | Manual CLI `archinstall` / manual pacstrap |
 | **Ecosystem Tools** | In-house Store, Defender, Updater & Hot-Switcher | CachyOS Package Installer & kernel manager | Nobara Welcome, Driver & Update manager | Upstream Arch tools (`pacman`) |
-| **Continuous Integration** | Automated multi-arch GitHub Actions rolling builds | Hosted package build infrastructure | Custom Fedora RPM build coprs | Official package maintainers |
+| **Continuous Integration** | Automated multi-arch GitHub Actions builds + QEMU UEFI smoke-tests & PGP-signed `[caelaris]` repo | Hosted package build infrastructure | Custom Fedora RPM build coprs | Official package maintainers |
 
 > [!TIP]
 > **Not a "Post-Install Script Distro"**: Caelaris is built from source using automated ISO generation workflows (`mkarchiso` & `pacstrap` matrices), custom device-tree handling for ARM64 laptops, kernel memory management daemons, and an independent suite of native system applications.
