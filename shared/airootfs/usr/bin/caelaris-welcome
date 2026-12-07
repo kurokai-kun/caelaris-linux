@@ -109,6 +109,10 @@ class CaelarisWelcome(Gtk.Window):
         btn_flathub.connect("clicked", self.run_terminal_command, "flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo")
         tab_general.pack_start(btn_flathub, False, False, 0)
 
+        btn_snap = Gtk.Button(label="📸 Create Manual Btrfs System Snapshot (Snapper)")
+        btn_snap.connect("clicked", self.run_terminal_command, "sudo snapper -c root create --description 'Manual Caelaris Snapshot' && sudo snapper -c root list")
+        tab_general.pack_start(btn_snap, False, False, 0)
+
         notebook.append_page(tab_general, Gtk.Label(label="Overview"))
 
         # Tab 2: Hardware & Drivers

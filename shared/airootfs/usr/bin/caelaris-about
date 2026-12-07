@@ -564,7 +564,12 @@ class CaelarisAbout(QMainWindow):
         c_layout = QVBoxLayout(card)
         c_layout.setSpacing(14)
 
+        ufw_active = subprocess.run(["systemctl", "is-active", "--quiet", "ufw"]).returncode == 0
+        btrfs_snap = subprocess.run(["systemctl", "is-active", "--quiet", "grub-btrfsd"]).returncode == 0
+
         sec_items = [
+            ("UFW Desktop Firewall", "Active (deny incoming, allow outgoing)" if ufw_active else "Inactive (click below to enable)"),
+            ("Bootable Btrfs Snapshots (grub-btrfs)", "Active (automatic GRUB rollback entries)" if btrfs_snap else "Standby (active on Btrfs root systems)"),
             ("Kernel Pointer & Dmesg Restriction", "kptr_restrict & dmesg_restrict enabled via sysctl hardening"),
             ("Address Space Layout Randomization", "Full ASLR memory randomization active (randomize_va_space = 2)"),
             ("Process Isolation Guard", "yama.ptrace_scope active (restricts unprivileged process inspection)"),
@@ -584,11 +589,23 @@ class CaelarisAbout(QMainWindow):
 
         layout.addWidget(card)
 
+        btn_row = QHBoxLayout()
+        btn_row.setSpacing(10)
+
         btn_def = QPushButton("🛡️ Open Caelaris Defender")
         btn_def.setStyleSheet("background: #0284c7; color: white; padding: 12px 22px; border-radius: 14px; font-weight: 700; border: none;")
         btn_def.setCursor(Qt.CursorShape.PointingHandCursor)
         btn_def.clicked.connect(lambda: os.system("caelaris-defender &"))
-        layout.addWidget(btn_def, alignment=Qt.AlignmentFlag.AlignLeft)
+        btn_row.addWidget(btn_def)
+
+        self.btn_ufw = QPushButton("🔥 Disable UFW Firewall" if ufw_active else "🔥 Enable UFW Firewall")
+        self.btn_ufw.setStyleSheet("background: #f5efe8; color: #2d2621; padding: 12px 18px; border-radius: 14px; font-weight: 700; border: 1px solid #dfd5ca;")
+        self.btn_ufw.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.btn_ufw.clicked.connect(self.toggle_ufw_firewall)
+        btn_row.addWidget(self.btn_ufw)
+        btn_row.addStretch()
+
+        layout.addLayout(btn_row)
 
         layout.addStretch()
         return page
@@ -748,6 +765,13 @@ class CaelarisAbout(QMainWindow):
         except Exception:
             pass
         return platform.machine()
+
+    def toggle_ufw_firewall(self):
+        active = subprocess.run(["systemctl", "is-active", "--quiet", "ufw"]).returncode == 0
+        cmd = "systemctl disable --now ufw" if active else "ufw default deny incoming && ufw default allow outgoing && ufw --force enable && systemctl enable --now ufw"
+        subprocess.run(["pkexec", "sh", "-c", cmd], check=False)
+        now_active = subprocess.run(["systemctl", "is-active", "--quiet", "ufw"]).returncode == 0
+        self.btn_ufw.setText("🔥 Disable UFW Firewall" if now_active else "🔥 Enable UFW Firewall")
 
     def switch_scheduler_gui(self, sched):
         try:
