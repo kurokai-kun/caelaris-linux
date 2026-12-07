@@ -696,6 +696,9 @@ class InstallWorker(QThread):
                     f.write('SNAPPER_CONFIGS="root"\n')
                 self.run_cmd("arch-chroot /mnt systemctl enable grub-btrfsd 2>/dev/null || true", check=False)
 
+            # Enable UFW Desktop Firewall (deny incoming, allow outgoing)
+            self.run_cmd("arch-chroot /mnt sh -c 'ufw default deny incoming || true; ufw default allow outgoing || true; sed -i \"s/^ENABLED=.*/ENABLED=yes/\" /etc/ufw/ufw.conf 2>/dev/null || true; systemctl enable ufw || true'", check=False)
+
             # Deactivate clutter generator scripts in grub.d
             for clut_pattern in ["*bootnext*", "*memtest*", "*xen*", "*caelaris_gnome*", "*uefi-firmware*"]:
                 for cp in glob.glob(f"/mnt/etc/grub.d/{clut_pattern}"):

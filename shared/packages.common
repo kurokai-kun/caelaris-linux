@@ -61,6 +61,7 @@ curl
 wget
 rsync
 openssh
+ufw
 net-tools
 bind
 traceroute

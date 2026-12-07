@@ -310,6 +310,7 @@ ln -sf /usr/lib/systemd/system/vmtoolsd.service "${BUILD_PROFILE}/airootfs/etc/s
 ln -sf /usr/lib/systemd/system/vmware-vmblock-fuse.service "${BUILD_PROFILE}/airootfs/etc/systemd/system/multi-user.target.wants/vmware-vmblock-fuse.service" 2>/dev/null || true
 ln -sf /usr/lib/systemd/system/spice-vdagentd.service "${BUILD_PROFILE}/airootfs/etc/systemd/system/multi-user.target.wants/spice-vdagentd.service" 2>/dev/null || true
 ln -sf /usr/lib/systemd/system/ananicy-cpp.service "${BUILD_PROFILE}/airootfs/etc/systemd/system/multi-user.target.wants/ananicy-cpp.service" 2>/dev/null || true
+ln -sf /usr/lib/systemd/system/ufw.service "${BUILD_PROFILE}/airootfs/etc/systemd/system/multi-user.target.wants/ufw.service" 2>/dev/null || true
 ln -sf /etc/systemd/system/dmemcg-booster.service "${BUILD_PROFILE}/airootfs/etc/systemd/system/multi-user.target.wants/dmemcg-booster.service" 2>/dev/null || true
 ln -sf /etc/systemd/system/caelaris-vram-booster.service "${BUILD_PROFILE}/airootfs/etc/systemd/system/multi-user.target.wants/caelaris-vram-booster.service" 2>/dev/null || true
 ln -sf /etc/systemd/system/caelaris-defender.service "${BUILD_PROFILE}/airootfs/etc/systemd/system/multi-user.target.wants/caelaris-defender.service" 2>/dev/null || true
