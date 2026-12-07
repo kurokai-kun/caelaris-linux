@@ -263,6 +263,34 @@ class InstallWorker(QThread):
                     else:
                         err_msg = out.strip().splitlines()[-1] if out.strip() else f"Error code {ret}"
                         self.finished_signal.emit(False, f"Uninstall failed: {err_msg}")
+            elif app_type == "aur":
+                if not shutil.which("yay"):
+                    self.finished_signal.emit(False, "yay AUR helper is not installed.")
+                    return
+                if self.action in ["install", "update"]:
+                    self.progress_signal.emit(25, "AUR Build", "--", f"Building & installing {pkg} from AUR...")
+                    proc = subprocess.Popen(["yay", "-S", "--noconfirm", "--needed", pkg], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+                    output_log = []
+                    pct = 30
+                    for line in proc.stdout:
+                        output_log.append(line.strip())
+                        pct = min(94, pct + 2)
+                        self.progress_signal.emit(pct, "Building", "--", f"Building {pkg} from AUR...")
+                    proc.wait()
+                    if proc.returncode == 0:
+                        self.progress_signal.emit(100, "Done", "0s", f"Successfully installed {name} from AUR!")
+                        self.finished_signal.emit(True, f"Successfully installed {name}!")
+                    else:
+                        err_tail = "\n".join([x for x in output_log[-4:] if x])
+                        self.finished_signal.emit(False, f"AUR build error:\n{err_tail or f'Exit code {proc.returncode}'}")
+                else:
+                    self.progress_signal.emit(50, "--", "--", f"Removing {pkg}...")
+                    ret, out = run_privileged_sync(["pacman", "-Rns", "--noconfirm", pkg])
+                    if ret == 0:
+                        self.progress_signal.emit(100, "Done", "0s", f"{name} removed.")
+                        self.finished_signal.emit(True, f"Successfully removed {name}.")
+                    else:
+                        self.finished_signal.emit(False, f"Uninstall failed: {out.strip()}")
             else:
                 self.progress_signal.emit(100, "Done", "0s", f"{name} is a core system component.")
                 self.finished_signal.emit(True, f"{name} is active.")
@@ -289,6 +317,108 @@ class UpdateWorker(QThread):
         except Exception as e:
             self.finished_signal.emit(False, f"Update encountered an error: {str(e)}")
 
+class SearchWorker(QThread):
+    results_signal = pyqtSignal(str, list)
+
+    def __init__(self, query):
+        super().__init__()
+        self.query = query.strip()
+
+    def run(self):
+        results = []
+        q = self.query
+        if len(q) < 2:
+            self.results_signal.emit(q, results)
+            return
+
+        # 1. Official Arch & [caelaris] Pacman Repositories (instant local db search)
+        if shutil.which("pacman"):
+            try:
+                res = subprocess.run(["pacman", "-Ss", "--", q], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, timeout=5)
+                lines = res.stdout.splitlines()
+                count = 0
+                i = 0
+                while i < len(lines) - 1 and count < 12:
+                    header = lines[i].strip()
+                    desc = lines[i + 1].strip() if i + 1 < len(lines) else ""
+                    i += 2
+                    if "/" in header:
+                        repo, rest = header.split("/", 1)
+                        pkgname = rest.split()[0]
+                        results.append({
+                            "name": pkgname,
+                            "app_id": pkgname,
+                            "pkg": pkgname,
+                            "type": "pacman",
+                            "cat": "Repo",
+                            "desc": desc or f"Arch Linux [{repo}] package",
+                            "pub": f"Pacman [{repo}]",
+                            "icon_names": [pkgname],
+                            "emoji": "📦",
+                        })
+                        count += 1
+            except Exception:
+                pass
+
+        # 2. Flathub / Flatpak Search
+        if shutil.which("flatpak"):
+            try:
+                res = subprocess.run(
+                    ["flatpak", "search", "--columns=name,application,description", q],
+                    stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, timeout=6
+                )
+                count = 0
+                for line in res.stdout.splitlines():
+                    if count >= 10:
+                        break
+                    parts = line.split("\t")
+                    if len(parts) >= 2 and "." in parts[1]:
+                        fname = parts[0].strip()
+                        appid = parts[1].strip()
+                        fdesc = parts[2].strip() if len(parts) > 2 else "Flathub application"
+                        results.append({
+                            "name": fname,
+                            "app_id": appid,
+                            "pkg": appid,
+                            "type": "flatpak",
+                            "cat": "Flathub",
+                            "desc": fdesc,
+                            "pub": "Flathub Verified",
+                            "icon_names": [appid, fname.lower()],
+                            "emoji": "📦",
+                        })
+                        count += 1
+            except Exception:
+                pass
+
+        # 3. AUR Search (via AUR RPC v5 JSON API if yay is present)
+        if shutil.which("yay"):
+            try:
+                import urllib.request, urllib.parse, json
+                url = f"https://aur.archlinux.org/rpc/v5/search/{urllib.parse.quote(q)}"
+                req = urllib.request.Request(url, headers={"User-Agent": "CaelarisStore/1.0"})
+                with urllib.request.urlopen(req, timeout=4) as resp:
+                    data = json.loads(resp.read().decode("utf-8", errors="ignore"))
+                pkgs = sorted(data.get("results", []), key=lambda x: x.get("Popularity", 0), reverse=True)[:8]
+                for p in pkgs:
+                    pname = p.get("Name", "")
+                    if pname:
+                        results.append({
+                            "name": pname,
+                            "app_id": pname,
+                            "pkg": pname,
+                            "type": "aur",
+                            "cat": "AUR",
+                            "desc": p.get("Description") or "Arch User Repository package",
+                            "pub": "AUR (yay)",
+                            "icon_names": [pname],
+                            "emoji": "🧩",
+                        })
+            except Exception:
+                pass
+
+        self.results_signal.emit(q, results)
+
 class CaelarisStore(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -306,6 +436,12 @@ class CaelarisStore(QMainWindow):
         self.current_category = "All"
         self.installed_cache = set()
         self.updates_cache = set()
+        self.live_search_results = []
+        self.search_worker = None
+        self.search_timer = QTimer(self)
+        self.search_timer.setSingleShot(True)
+        self.search_timer.setInterval(350)
+        self.search_timer.timeout.connect(self.run_live_search)
 
         self.init_ui()
         self.refresh_installed_cache()
@@ -635,7 +771,7 @@ class CaelarisStore(QMainWindow):
             return True
         if app_type == "flatpak":
             return app_id in self.installed_cache
-        if app_type == "pacman":
+        if app_type in ("pacman", "aur"):
             return pkg in self.installed_cache
         return (app_id in self.installed_cache) or (pkg in self.installed_cache)
 
@@ -670,6 +806,20 @@ class CaelarisStore(QMainWindow):
             if col >= col_count:
                 col = 0
                 row += 1
+
+        if filter_lower and self.live_search_results:
+            seen_keys = {(a["app_id"], a.get("pkg", "")) for a in VERIFIED_CATALOG}
+            for app in self.live_search_results:
+                key = (app["app_id"], app.get("pkg", ""))
+                if key in seen_keys:
+                    continue
+                seen_keys.add(key)
+                card = self.create_app_card(app)
+                self.apps_grid.addWidget(card, row, col)
+                col += 1
+                if col >= col_count:
+                    col = 0
+                    row += 1
 
     def create_app_card(self, app_info):
         card = QFrame()
@@ -818,7 +968,26 @@ class CaelarisStore(QMainWindow):
 
     def on_search_changed(self, text):
         self.content_stack.setCurrentIndex(0)
+        self.live_search_results = []
         self.populate_catalog(text)
+        if len(text.strip()) >= 2:
+            self.search_timer.start()
+        else:
+            self.search_timer.stop()
+
+    def run_live_search(self):
+        q = self.search_box.text().strip()
+        if len(q) < 2:
+            return
+        self.search_worker = SearchWorker(q)
+        self.search_worker.results_signal.connect(self.on_search_results)
+        self.search_worker.start()
+
+    def on_search_results(self, query, results):
+        if self.search_box.text().strip() != query:
+            return
+        self.live_search_results = results
+        self.populate_catalog(query)
 
     def reload_catalog(self):
         self.refresh_installed_cache()
