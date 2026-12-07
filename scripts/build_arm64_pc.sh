@@ -90,9 +90,23 @@ EOF
     sed -i 's/^CheckSpace/#CheckSpace/' "${ROOTFS_DIR}/etc/pacman.conf" 2>/dev/null || true
     sed -i '/\[options\]/a DisableSandboxFilesystem\nDisableSandboxSyscalls\nDownloadUser = root' "${ROOTFS_DIR}/etc/pacman.conf" 2>/dev/null || true
 
-    # Initialize pacman keyring
-    echo "Initializing Arch Linux ARM pacman keyring..."
-    chroot "$ROOTFS_DIR" /bin/bash -c "pacman-key --init && pacman-key --populate archlinuxarm" || true
+    # Initialize pacman keyring (Arch Linux ARM + Caelaris PGP key)
+    echo "Initializing Arch Linux ARM & Caelaris pacman keyrings..."
+    if [ -f "${ROOT_DIR}/shared/airootfs/usr/share/pacman/keyrings/caelaris.gpg" ]; then
+        mkdir -p "${ROOTFS_DIR}/usr/share/pacman/keyrings"
+        cp -f "${ROOT_DIR}/shared/airootfs/usr/share/pacman/keyrings/caelaris."* "${ROOT_DIR}/shared/airootfs/usr/share/pacman/keyrings/caelaris-trusted" "${ROOTFS_DIR}/usr/share/pacman/keyrings/" 2>/dev/null || true
+    fi
+    chroot "$ROOTFS_DIR" /bin/bash -c "pacman-key --init && pacman-key --populate archlinuxarm && pacman-key --populate caelaris" || true
+
+    # Add [caelaris] PGP-signed repository to pacman.conf
+    if ! grep -q '^\[caelaris\]' "${ROOTFS_DIR}/etc/pacman.conf" 2>/dev/null; then
+        cat >> "${ROOTFS_DIR}/etc/pacman.conf" << 'CAELARIS_REPO_EOF'
+
+[caelaris]
+SigLevel = Required DatabaseOptional
+Server = https://github.com/kurokai-kun/caelaris-linux/releases/download/caelaris-repo
+CAELARIS_REPO_EOF
+    fi
 
     # Verify DNS inside chroot
     echo "Testing DNS resolution inside ARM64 chroot..."
@@ -183,6 +197,13 @@ EOF
         firefox
         ttf-font-awesome
         pavucontrol
+        os-prober
+        ufw
+        grub-btrfs
+        inotify-tools
+        caelaris-keyring
+        caelaris-tools
+        caelaris-grub-theme
     )
 
     echo "Installing live preview desktop & installer packages..."
