@@ -101,6 +101,10 @@ class CaelarisWelcome(Gtk.Window):
         btn_update.connect("clicked", self.run_terminal_command, "sudo pacman -Syu")
         tab_general.pack_start(btn_update, False, False, 0)
 
+        btn_mirrors = Gtk.Button(label="🌐 Optimize Fastest Arch Mirrors (reflector)")
+        btn_mirrors.connect("clicked", self.run_terminal_command, "sudo reflector --latest 15 --protocol https --sort rate --save /etc/pacman.d/mirrorlist && sudo pacman -Syy")
+        tab_general.pack_start(btn_mirrors, False, False, 0)
+
         btn_codecs = Gtk.Button(label="Install Multimedia Codecs (FFmpeg, GStreamer)")
         btn_codecs.connect("clicked", self.run_terminal_command, "sudo pacman -S --needed gst-plugins-good gst-plugins-bad gst-plugins-ugly ffmpeg")
         tab_general.pack_start(btn_codecs, False, False, 0)
