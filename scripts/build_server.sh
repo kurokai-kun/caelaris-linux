@@ -66,6 +66,7 @@ chmod +x "${BUILD_PROFILE}/airootfs/usr/local/bin/caelaris-installer-cli" 2>/dev
 mkdir -p "${BUILD_PROFILE}/airootfs/etc"
 truncate -s 0 "${BUILD_PROFILE}/airootfs/etc/machine-id" 2>/dev/null || true
 rm -f "${BUILD_PROFILE}/airootfs"/etc/ssh/ssh_host_* 2>/dev/null || true
+rm -f "${BUILD_PROFILE}/airootfs/usr/share/pacman/keyrings"/caelaris* 2>/dev/null || true
 
 # 6. Build the ISO using mkarchiso
 echo "Running mkarchiso to build Caelaris Server Edition..."

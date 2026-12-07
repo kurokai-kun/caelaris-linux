@@ -67,6 +67,21 @@ if [ -f "${ROOT_DIR}/shared/airootfs/etc/systemd/zram-generator.conf" ]; then
     cp "${ROOT_DIR}/shared/airootfs/etc/systemd/zram-generator.conf" "${ROOTFS_DIR}/etc/systemd/"
 fi
 
+# Add signed [caelaris] pacman repository & keyring parity
+if [ -f "${ROOT_DIR}/shared/airootfs/usr/share/pacman/keyrings/caelaris.gpg" ]; then
+    mkdir -p "${ROOTFS_DIR}/usr/share/pacman/keyrings" "${ROOTFS_DIR}/etc/pacman.d"
+    cp -f "${ROOT_DIR}/shared/airootfs/usr/share/pacman/keyrings/caelaris."* "${ROOT_DIR}/shared/airootfs/usr/share/pacman/keyrings/caelaris-trusted" "${ROOTFS_DIR}/usr/share/pacman/keyrings/" 2>/dev/null || true
+    cp -f "${ROOT_DIR}/shared/airootfs/etc/pacman.d/caelaris-mirrorlist" "${ROOTFS_DIR}/etc/pacman.d/" 2>/dev/null || true
+    if [ -f "${ROOTFS_DIR}/etc/pacman.conf" ] && ! grep -q '^\[caelaris\]' "${ROOTFS_DIR}/etc/pacman.conf"; then
+        cat >> "${ROOTFS_DIR}/etc/pacman.conf" << 'CAELARIS_RPI_REPO'
+
+[caelaris]
+SigLevel = Required DatabaseOptional
+Server = https://github.com/kurokai-kun/caelaris-linux/releases/download/caelaris-repo
+CAELARIS_RPI_REPO
+    fi
+fi
+
 # Configure Raspberry Pi config.txt with VideoCore hardware acceleration
 cat << 'EOF' >> "${ROOTFS_DIR}/boot/config.txt"
 # Caelaris Linux - Universal Raspberry Pi Hardware Acceleration

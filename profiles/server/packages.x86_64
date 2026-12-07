@@ -38,6 +38,9 @@ smartmontools
 mdadm
 snapper
 snap-pac
+grub-btrfs
+inotify-tools
+caelaris-keyring
 zram-generator
 
 # Server Networking & High-Throughput I/O
