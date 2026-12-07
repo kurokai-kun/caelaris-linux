@@ -628,13 +628,21 @@ class InstallWorker(QThread):
                     'default_image="/boot/initramfs-linux.img"\n'
                 )
 
+            has_plymouth = os.path.exists("/mnt/usr/bin/plymouth") and os.path.exists("/mnt/usr/share/plymouth/themes/caelaris/caelaris.plymouth")
+            hooks_str = "base udev plymouth autodetect modconf kms keyboard keymap consolefont block btrfs filesystems fsck" if has_plymouth else "base udev autodetect modconf kms keyboard keymap consolefont block btrfs filesystems fsck"
             with open("/mnt/etc/mkinitcpio.conf", "w") as f:
                 f.write(
                     'MODULES=()\n'
                     'BINARIES=()\n'
                     'FILES=()\n'
-                    'HOOKS=(base udev autodetect modconf kms keyboard keymap consolefont block btrfs filesystems fsck)\n'
+                    f'HOOKS=({hooks_str})\n'
                 )
+            if has_plymouth:
+                for p_unit in glob.glob("/mnt/etc/systemd/system/plymouth-*.service"):
+                    try:
+                        os.remove(p_unit)
+                    except OSError:
+                        pass
 
             # Ensure /etc/mtab is a symlink for grub-probe
             self.run_cmd("ln -sf /proc/self/mounts /mnt/etc/mtab", check=False)
@@ -661,10 +669,11 @@ class InstallWorker(QThread):
             with open("/mnt/etc/issue", "w") as f:
                 f.write("Caelaris Linux \\r (\\l)\n\n")
 
+            splash_arg = " splash" if has_plymouth else ""
             if is_aarch64:
-                grub_cmdline = f'{subvol_arg} quiet loglevel=3 rd.udev.log_level=3 systemd.show_status=0 vt.global_cursor_default=0 systemd.unified_cgroup_hierarchy=1 clk_ignore_unused pd_ignore_unused arm64.nopauth earlycon=efifb console=tty0 panic=60 efi=noruntime'
+                grub_cmdline = f'{subvol_arg} quiet loglevel=3 rd.udev.log_level=3 systemd.show_status=0 vt.global_cursor_default=0{splash_arg} systemd.unified_cgroup_hierarchy=1 clk_ignore_unused pd_ignore_unused arm64.nopauth earlycon=efifb console=tty0 panic=60 efi=noruntime'
             else:
-                grub_cmdline = f'{subvol_arg} quiet loglevel=3 rd.udev.log_level=3 systemd.show_status=0 vt.global_cursor_default=0 systemd.unified_cgroup_hierarchy=1 split_lock_mitigate=0 amd_pstate=active'
+                grub_cmdline = f'{subvol_arg} quiet loglevel=3 rd.udev.log_level=3 systemd.show_status=0 vt.global_cursor_default=0{splash_arg} systemd.unified_cgroup_hierarchy=1 split_lock_mitigate=0 amd_pstate=active'
 
             os.makedirs("/mnt/etc/default", exist_ok=True)
             grub_theme_line = 'GRUB_THEME="/usr/share/grub/themes/caelaris/theme.txt"\n' if os.path.exists("/mnt/usr/share/grub/themes/caelaris/theme.txt") else ''

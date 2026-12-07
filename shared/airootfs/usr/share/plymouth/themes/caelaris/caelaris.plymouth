@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Caelaris
+Description=Caelaris Linux Obsidian Minimal Boot Splash
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/caelaris
+ScriptFile=/usr/share/plymouth/themes/caelaris/caelaris.script

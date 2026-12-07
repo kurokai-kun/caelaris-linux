@@ -43,8 +43,8 @@ fi
 cat "${ROOT_DIR}/shared/packages.common" >> "${BUILD_PROFILE}/packages.x86_64"
 cat "${PROFILE_SRC}/packages.x86_64" >> "${BUILD_PROFILE}/packages.x86_64"
 
-# 4. Filter unwanted packages (beeps, accessibility speech clutter, memtest, edk2-shell, plymouth) and deduplicate
-sed -i -E '/^(livecd-sounds|espeakup|brltty|memtest86\+|memtest86\+-efi|edk2-shell|virtualbox-guest-utils-nox|plymouth|breeze-plymouth)$/d' "${BUILD_PROFILE}/packages.x86_64"
+# 4. Filter unwanted packages (beeps, accessibility speech clutter, memtest, edk2-shell, breeze-plymouth) and deduplicate
+sed -i -E '/^(livecd-sounds|espeakup|brltty|memtest86\+|memtest86\+-efi|edk2-shell|virtualbox-guest-utils-nox|breeze-plymouth)$/d' "${BUILD_PROFILE}/packages.x86_64"
 sort -u "${BUILD_PROFILE}/packages.x86_64" -o "${BUILD_PROFILE}/packages.x86_64"
 sed -i '/^[[:space:]]*#/d; /^[[:space:]]*$/d' "${BUILD_PROFILE}/packages.x86_64"
 
@@ -335,6 +335,8 @@ if [ -f "${ROOT_DIR}/assets/logo.png" ]; then
     mkdir -p "${BUILD_PROFILE}/airootfs/usr/share/icons/hicolor/256x256/apps"
     cp -f "${ROOT_DIR}/assets/logo.png" "${BUILD_PROFILE}/airootfs/usr/share/icons/hicolor/256x256/apps/distributor-logo.png"
     cp -f "${ROOT_DIR}/assets/logo.png" "${BUILD_PROFILE}/airootfs/usr/share/icons/hicolor/256x256/apps/start-here-kde.png"
+    mkdir -p "${BUILD_PROFILE}/airootfs/usr/share/plymouth/themes/caelaris"
+    cp -f "${ROOT_DIR}/assets/logo.png" "${BUILD_PROFILE}/airootfs/usr/share/plymouth/themes/caelaris/logo.png"
 fi
 
 # Ensure all scripts are executable

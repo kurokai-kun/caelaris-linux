@@ -19,6 +19,7 @@ xfsprogs
 efibootmgr
 grub
 os-prober
+plymouth
 sysfsutils
 usbutils
 pciutils

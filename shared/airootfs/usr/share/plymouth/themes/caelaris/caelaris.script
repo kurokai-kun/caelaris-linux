@@ -1,0 +1,22 @@
+Window.SetBackgroundTopColor(0.02, 0.024, 0.04);
+Window.SetBackgroundBottomColor(0.02, 0.024, 0.04);
+
+logo_img = Image("logo.png");
+logo_sprite = Sprite(logo_img);
+logo_sprite.SetX(Window.GetWidth() / 2 - logo_img.GetWidth() / 2);
+logo_sprite.SetY(Window.GetHeight() / 2 - logo_img.GetHeight() / 2);
+logo_sprite.SetZ(10);
+
+progress = 0;
+fun refresh_callback() {
+    progress += 0.04;
+    // Smooth subtle breathing opacity (0.72 to 1.0)
+    alpha = 0.86 + 0.14 * Math.Sin(progress);
+    logo_sprite.SetOpacity(alpha);
+}
+Plymouth.SetRefreshFunction(refresh_callback);
+
+fun message_callback(text) {
+    // Keep boot visually clean and silent
+}
+Plymouth.SetMessageFunction(message_callback);
