@@ -667,25 +667,37 @@ class InstallWorker(QThread):
                 grub_cmdline = f'{subvol_arg} quiet loglevel=3 rd.udev.log_level=3 systemd.show_status=0 vt.global_cursor_default=0 systemd.unified_cgroup_hierarchy=1 split_lock_mitigate=0 amd_pstate=active'
 
             os.makedirs("/mnt/etc/default", exist_ok=True)
+            grub_theme_line = 'GRUB_THEME="/usr/share/grub/themes/caelaris/theme.txt"\n' if os.path.exists("/mnt/usr/share/grub/themes/caelaris/theme.txt") else ''
             with open("/mnt/etc/default/grub", "w") as f:
                 f.write(
                     'GRUB_DEFAULT=0\n'
-                    'GRUB_TIMEOUT=12\n'
+                    'GRUB_TIMEOUT=5\n'
                     'GRUB_TIMEOUT_STYLE=menu\n'
-                    'GRUB_RECORDFAIL_TIMEOUT=12\n'
+                    'GRUB_RECORDFAIL_TIMEOUT=5\n'
                     'GRUB_DISTRIBUTOR="Caelaris Linux"\n'
                     f'GRUB_CMDLINE_LINUX_DEFAULT="{grub_cmdline}"\n'
                     'GRUB_CMDLINE_LINUX=""\n'
-                    'GRUB_GFXMODE=auto\n'
+                    'GRUB_GFXMODE=1920x1080x32,auto\n'
                     'GRUB_GFXPAYLOAD_LINUX=keep\n'
+                    f'{grub_theme_line}'
                     'GRUB_DISABLE_SUBMENU=y\n'
                     'GRUB_DISABLE_RECOVERY=true\n'
-                    'GRUB_DISABLE_OS_PROBER=true\n'
+                    'GRUB_DISABLE_OS_PROBER=false\n'
                     'GRUB_DISABLE_BOOTNEXT=true\n'
                 )
 
+            if fs_type == "btrfs":
+                os.makedirs("/mnt/etc/snapper/configs", exist_ok=True)
+                if not os.path.exists("/mnt/etc/snapper/configs/root"):
+                    with open("/mnt/etc/snapper/configs/root", "w") as f:
+                        f.write('SUBVOLUME="/"\nFSTYPE="btrfs"\nALLOW_GROUPS="wheel"\nTIMELINE_CREATE="yes"\nNUMBER_CLEANUP="yes"\nNUMBER_LIMIT="10"\n')
+                os.makedirs("/mnt/etc/conf.d", exist_ok=True)
+                with open("/mnt/etc/conf.d/snapper", "w") as f:
+                    f.write('SNAPPER_CONFIGS="root"\n')
+                self.run_cmd("arch-chroot /mnt systemctl enable grub-btrfsd 2>/dev/null || true", check=False)
+
             # Deactivate clutter generator scripts in grub.d
-            for clut_pattern in ["*bootnext*", "*memtest*", "*xen*", "*os-prober*", "*caelaris_gnome*", "*uefi-firmware*"]:
+            for clut_pattern in ["*bootnext*", "*memtest*", "*xen*", "*caelaris_gnome*", "*uefi-firmware*"]:
                 for cp in glob.glob(f"/mnt/etc/grub.d/{clut_pattern}"):
                     try:
                         os.chmod(cp, 0o644)

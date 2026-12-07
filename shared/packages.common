@@ -44,6 +44,8 @@ gamemode
 lib32-gamemode
 snapper
 snap-pac
+grub-btrfs
+inotify-tools
 
 # ==========================================================
 # Networking, Connectivity & Internet Diagnostics
