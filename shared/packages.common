@@ -58,6 +58,9 @@ iwd
 wpa_supplicant
 bluez
 bluez-utils
+cups
+cups-pdf
+system-config-printer
 curl
 wget
 rsync
