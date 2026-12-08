@@ -518,6 +518,7 @@ ISO_ROOT/
   <li><strong>Optional <code>x86-64-v3/v4</code> &amp; <code>linux-cachyos</code> BORE Optimizer (<code>caelaris-optimize-cpu</code>):</strong> Detects hardware ISA capabilities via <code>/usr/lib/ld-linux-x86-64.so.2 --help</code> and enables CachyOS <code>v3/v4</code> LTO/PGO/BOLT repositories + BORE kernel on supported CPUs, while safely preserving <code>x86-64-v1</code> compatibility on older hardware and VMs.</li>
   <li><strong>Obsidian Glass GRUB2 Theme &amp; Dual-Boot:</strong> Custom 1080p/4K frosted-glass GRUB theme (<code>/usr/share/grub/themes/caelaris/theme.txt</code>) with compiled <code>.pf2</code> fonts and <code>os-prober</code> Windows dual-boot detection.</li>
   <li><strong>PGP-Signed <code>[caelaris]</code> Pacman Repository:</strong> Official packages (<code>caelaris-keyring</code>, <code>caelaris-tools</code>, <code>caelaris-grub-theme</code>) signed with Ed25519 repository keys (<code>SigLevel = Required DatabaseOptional</code>) and verified via automated QEMU OVMF/AAVMF UEFI CI smoke-tests.</li>
+  <li><strong>Resilience, Security &amp; Desktop Polish:</strong> Includes <code>grub-btrfs</code> bootable snapshot rollbacks, pre-enabled <code>ufw</code> firewall (with live toggle in <code>caelaris-about</code>), minimal Caelaris Plymouth boot splash, CUPS printing &amp; Bluetooth, live <code>pacman</code>/Flathub/AUR search in <code>caelaris-store</code>, and auto GPU detection + <code>reflector</code> mirror ranking in <code>caelaris-welcome</code>.</li>
 </ul>
 
 </body>
