@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""
+Caelaris Linux Hyprland Keybinds Cheatsheet (Super + H / Super + ?)
+"""
+import sys
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QKeyEvent
+from PyQt6.QtWidgets import (
+    QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel,
+    QTableWidget, QTableWidgetItem, QHeaderView, QPushButton
+)
+
+SHORTCUTS = [
+    ("Super + Return / Q", "Open Terminal (caelaris-terminal)"),
+    ("Super + Space / D", "Open Application Launcher (caelaris-menu)"),
+    ("Super + B", "Open Web Browser (caelaris-browser)"),
+    ("Super + E", "Open File Manager (caelaris-files)"),
+    ("Super + S", "Desktop Hot-Switcher (Plasma / GNOME / Hyprland)"),
+    ("Super + I", "Launch System Installer"),
+    ("Super + C / W", "Close Active Window"),
+    ("Super + V", "Toggle Floating Window"),
+    ("Super + F", "Toggle Fullscreen"),
+    ("Super + J", "Toggle Split Orientation"),
+    ("Super + Arrow Keys", "Move Window Focus"),
+    ("Super + 1–9", "Switch to Workspace 1–9"),
+    ("Super + Shift + 1–9", "Move Active Window to Workspace 1–9"),
+    ("Super + Mouse Drag", "Move (Left) / Resize (Right) Floating Window"),
+    ("Super + H / Super + ?", "Show / Hide This Keybinds Cheatsheet"),
+    ("Super + M", "Exit Hyprland Session"),
+]
+
+
+class KeybindsWindow(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Caelaris Hyprland Keybinds")
+        self.setObjectName("caelaris-keybinds")
+        self.resize(620, 560)
+        self.setStyleSheet("background-color: #0b0e14; color: #f1f5f9;")
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(22, 20, 22, 18)
+        layout.setSpacing(12)
+
+        title = QLabel("Caelaris Hyprland Keybindings")
+        title.setStyleSheet("font-size: 18px; font-weight: 800; color: #ffffff;")
+        layout.addWidget(title)
+
+        sub = QLabel("Press Esc to close")
+        sub.setStyleSheet("font-size: 12px; color: #94a3b8;")
+        layout.addWidget(sub)
+
+        table = QTableWidget(len(SHORTCUTS), 2)
+        table.setHorizontalHeaderLabels(["Shortcut", "Action"])
+        table.verticalHeader().setVisible(False)
+        table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        table.setSelectionMode(QTableWidget.SelectionMode.NoSelection)
+        table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
+        table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
+        table.setStyleSheet(
+            "QTableWidget { background: #141924; border: 1px solid #232a3b; border-radius: 10px; gridline-color: #232a3b; }"
+            "QHeaderView::section { background: #10141d; color: #94a3b8; padding: 8px; border: none; font-weight: 700; }"
+            "QTableWidget::item { padding: 6px 10px; }"
+        )
+        for row, (key, desc) in enumerate(SHORTCUTS):
+            k_item = QTableWidgetItem(key)
+            k_item.setForeground(Qt.GlobalColor.cyan)
+            table.setItem(row, 0, k_item)
+            table.setItem(row, 1, QTableWidgetItem(desc))
+        layout.addWidget(table, 1)
+
+        btn_row = QHBoxLayout()
+        btn_row.addStretch()
+        btn_close = QPushButton("Close")
+        btn_close.setStyleSheet("background: #ffffff; color: #000000; padding: 8px 20px; border-radius: 8px; font-weight: 700; border: none;")
+        btn_close.clicked.connect(self.close)
+        btn_row.addWidget(btn_close)
+        layout.addLayout(btn_row)
+
+    def keyPressEvent(self, event: QKeyEvent):
+        if event.key() in (Qt.Key.Key_Escape, Qt.Key.Key_Q):
+            self.close()
+        else:
+            super().keyPressEvent(event)
+
+
+def main():
+    app = QApplication(sys.argv)
+    app.setDesktopFileName("caelaris-keybinds")
+    w = KeybindsWindow()
+    w.show()
+    sys.exit(app.exec())
+
+
+if __name__ == "__main__":
+    main()
